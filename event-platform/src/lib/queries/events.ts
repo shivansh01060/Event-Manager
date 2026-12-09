@@ -21,6 +21,9 @@ export type EventDetails = {
   logo_url: string | null;
   status: EventStatus;
   registrations_open: boolean;
+  registration_start: string | null; // ISO timestamps
+  registration_end: string | null;
+  max_registrations: number | null;
   created_at: string;
 };
 
@@ -33,7 +36,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const DETAIL_COLUMNS =
   "id,name,slug,description,category,event_date,start_time,end_time,mode,venue,online_link," +
-  "organizer_name,contact_email,contact_phone,banner_url,logo_url,status,registrations_open,created_at";
+  "organizer_name,contact_email,contact_phone,banner_url,logo_url,status,registrations_open," +
+  "registration_start,registration_end,max_registrations,created_at";
 
 // RLS already restricts rows to the logged-in organization; .eq("org_id") makes the intent explicit.
 export async function getEvents(supabase: SupabaseClient, orgId: string): Promise<EventListItem[]> {
