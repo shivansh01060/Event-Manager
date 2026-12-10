@@ -6,9 +6,9 @@ const nextConfig: NextConfig = {
     root: process.cwd(),
   },
   experimental: {
-    // Server Actions reject request bodies over 1 MB by default.
-    // Sign-up uploads a logo of up to 2 MB, so raise the limit.
-    serverActions: { bodySizeLimit: "3mb" },
+    // Server Actions reject request bodies over 1 MB by default. The event wizard can send a banner AND
+    // a logo (up to 3 MB each) in one request, so allow 8 MB.
+    serverActions: { bodySizeLimit: "8mb" },
   },
 };
 
