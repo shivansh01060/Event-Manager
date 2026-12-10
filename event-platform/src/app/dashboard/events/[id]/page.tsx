@@ -1,8 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getEventById } from "@/lib/queries/events";
+import { getTickets } from "@/lib/queries/tickets";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PublishPanel } from "@/components/events/publish-panel";
 
 function Info({
   label,
@@ -36,7 +38,12 @@ export default async function EventOverviewPage({
   const event = await getEventById(supabase, user.id, id);
   if (!event) notFound();
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
+  const tickets = await getTickets(supabase, id);
+  const blockers =
+    tickets.length === 0
+      ? ["Add at least one ticket category in the Tickets tab."]
+      : [];
+
   const time =
     event.start_time && event.end_time
       ? `${formatDateTime(event.start_time)} – ${formatDateTime(event.end_time)}`
@@ -52,6 +59,14 @@ export default async function EventOverviewPage({
           className="h-48 w-full rounded-lg border object-cover sm:h-64"
         />
       )}
+
+      <PublishPanel
+        eventId={id}
+        slug={event.slug}
+        status={event.status}
+        registrationsOpen={event.registrations_open}
+        blockers={blockers}
+      />
 
       <Card>
         <CardHeader>
@@ -82,22 +97,6 @@ export default async function EventOverviewPage({
               </p>
             </div>
           )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Public link</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-1">
-          <p className="break-all font-mono text-sm">
-            {appUrl}/event/{event.slug}
-          </p>
-          <p className="text-sm text-muted-foreground">
-            {event.status === "published"
-              ? "Your event is live."
-              : "Not live yet. The page opens to visitors once you build it and publish the event."}
-          </p>
         </CardContent>
       </Card>
     </div>

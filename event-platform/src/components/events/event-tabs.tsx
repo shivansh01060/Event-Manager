@@ -14,7 +14,7 @@ export function EventTabs({ eventId }: { eventId: string }) {
     { label: "Edit details", href: `${base}/edit` },
     { label: "Tickets", href: `${base}/tickets` },
     { label: "Registration form", href: `${base}/form` },
-    { label: "Landing page" },
+    { label: "Landing page", href: `${base}/landing` },
     { label: "Participants" },
   ];
 
