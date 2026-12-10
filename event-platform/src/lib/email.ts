@@ -1,8 +1,8 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 
 // Created once and reused. Returns null when SMTP is not configured (registration still works).
-let cached: nodemailer.Transporter | null = null;
-function getTransporter(): nodemailer.Transporter | null {
+let cached: Transporter | null = null;
+function getTransporter(): Transporter | null {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return null;
   const port = Number(SMTP_PORT ?? 587);
@@ -17,7 +17,12 @@ function getTransporter(): nodemailer.Transporter | null {
 
 // Everything the organizer or visitor typed is escaped before it goes into the HTML
 const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
 export type ConfirmationEmail = {
   to: string;
@@ -34,7 +39,9 @@ export type ConfirmationEmail = {
 };
 
 // Never throws: a failed email must not undo a successful registration.
-export async function sendConfirmationEmail(m: ConfirmationEmail): Promise<boolean> {
+export async function sendConfirmationEmail(
+  m: ConfirmationEmail,
+): Promise<boolean> {
   const transporter = getTransporter();
   if (!transporter) {
     console.warn("[email] SMTP is not configured; confirmation email skipped.");
@@ -58,7 +65,9 @@ export async function sendConfirmationEmail(m: ConfirmationEmail): Promise<boole
     ...rows.map(([k, v]) => `${k}: ${v}`),
     "",
     `Event page: ${m.eventUrl}`,
-    m.contactEmail ? `Questions? Contact ${m.organizerName ?? "the organizer"} at ${m.contactEmail}.` : "",
+    m.contactEmail
+      ? `Questions? Contact ${m.organizerName ?? "the organizer"} at ${m.contactEmail}.`
+      : "",
     "",
     "Please keep this email: you may need your Registration ID at the event.",
   ].join("\n");
@@ -67,7 +76,7 @@ export async function sendConfirmationEmail(m: ConfirmationEmail): Promise<boole
     .map(
       ([k, v]) =>
         `<tr><td style="padding:6px 12px 6px 0;color:#64748b;white-space:nowrap">${esc(k)}</td>` +
-        `<td style="padding:6px 0;font-weight:600">${k === "Join link" ? `<a href="${esc(v)}">${esc(v)}</a>` : esc(v)}</td></tr>`
+        `<td style="padding:6px 0;font-weight:600">${k === "Join link" ? `<a href="${esc(v)}">${esc(v)}</a>` : esc(v)}</td></tr>`,
     )
     .join("");
 
@@ -85,13 +94,19 @@ export async function sendConfirmationEmail(m: ConfirmationEmail): Promise<boole
       from: process.env.EMAIL_FROM || process.env.SMTP_USER,
       to: m.to,
       replyTo: m.contactEmail ?? undefined,
-      subject: `Registration confirmed: ${m.eventName}`.replace(/[\r\n]+/g, " "),
+      subject: `Registration confirmed: ${m.eventName}`.replace(
+        /[\r\n]+/g,
+        " ",
+      ),
       text,
       html,
     });
     return true;
   } catch (error) {
-    console.error("[email] Could not send confirmation email:", error instanceof Error ? error.message : error);
+    console.error(
+      "[email] Could not send confirmation email:",
+      error instanceof Error ? error.message : error,
+    );
     return false;
   }
 }
