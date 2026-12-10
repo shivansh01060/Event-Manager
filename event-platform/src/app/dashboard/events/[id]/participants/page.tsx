@@ -16,6 +16,10 @@ import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { shortDay } from "@/lib/chart-labels";
+import { RegistrationsChart } from "@/components/charts/registrations-chart";
+import { TicketChart } from "@/components/charts/ticket-chart";
+import { CheckInChart } from "@/components/charts/check-in-chart";
 
 export const metadata = { title: "Participants" };
 
@@ -70,7 +74,6 @@ export default async function ParticipantsPage({
   };
   const firstShown = list.total === 0 ? 0 : (list.page - 1) * PAGE_SIZE + 1;
   const lastShown = Math.min(list.page * PAGE_SIZE, list.total);
-  const maxDay = Math.max(...stats.byDay.map((d) => d.count), 1);
 
   return (
     <div className="space-y-6">
@@ -93,8 +96,26 @@ export default async function ParticipantsPage({
         <Stat label="Ticket categories" value={stats.tickets.length} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="text-base">Registrations, last 14 days</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <RegistrationsChart data={stats.byDay.map((d) => ({ label: shortDay(d.day), count: d.count }))} />
+          </CardContent>
+        </Card>
+
         <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Checked in</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <CheckInChart checkedIn={stats.checkedIn} total={stats.total} />
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-3">
           <CardHeader>
             <CardTitle className="text-base">By ticket category</CardTitle>
           </CardHeader>
@@ -102,47 +123,8 @@ export default async function ParticipantsPage({
             {stats.tickets.length === 0 ? (
               <p className="text-sm text-muted-foreground">No ticket categories yet. Add them in the Tickets tab.</p>
             ) : (
-              <ul className="space-y-4">
-                {stats.tickets.map((t) => {
-                  const pct = t.quantity === 0 ? 0 : Math.min(100, Math.round((t.registered / t.quantity) * 100));
-                  return (
-                    <li key={t.id}>
-                      <div className="flex items-baseline justify-between gap-3 text-sm">
-                        <span className="truncate font-medium">{t.name}</span>
-                        <span className="shrink-0 text-muted-foreground">
-                          {t.registered} / {t.quantity} · {t.remaining} left
-                        </span>
-                      </div>
-                      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted" role="presentation">
-                        <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+              <TicketChart data={stats.tickets.map((t) => ({ name: t.name, registered: t.registered, remaining: t.remaining }))} />
             )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Registrations, last 14 days</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex h-28 items-end gap-1" role="img" aria-label="Bar chart of registrations per day for the last 14 days">
-              {stats.byDay.map((d) => (
-                <div key={d.day} className="flex h-full flex-1 flex-col justify-end" title={`${d.day}: ${d.count}`}>
-                  <div
-                    className="w-full rounded-t bg-primary"
-                    style={{ height: d.count === 0 ? "2px" : `${Math.max((d.count / maxDay) * 100, 6)}%`, opacity: d.count === 0 ? 0.2 : 1 }}
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="mt-2 flex justify-between text-xs text-muted-foreground">
-              <span>{stats.byDay[0]?.day.slice(5)}</span>
-              <span>{stats.byDay[stats.byDay.length - 1]?.day.slice(5)}</span>
-            </div>
           </CardContent>
         </Card>
       </div>
@@ -259,3 +241,5 @@ export default async function ParticipantsPage({
     </div>
   );
 }
+
+

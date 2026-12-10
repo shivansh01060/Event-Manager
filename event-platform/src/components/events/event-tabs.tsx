@@ -15,6 +15,7 @@ export function EventTabs({ eventId }: { eventId: string }) {
     { label: "Registration form", href: `${base}/form` },
     { label: "Landing page", href: `${base}/landing` },
     { label: "Participants", href: `${base}/participants` },
+    { label: "Check-in", href: `${base}/check-in` },
     { label: "Settings", href: `${base}/settings` },
   ];
 
@@ -43,3 +44,6 @@ export function EventTabs({ eventId }: { eventId: string }) {
     </nav>
   );
 }
+
+
+

@@ -1,6 +1,7 @@
-import nodemailer, { type Transporter } from "nodemailer";
+import nodemailer from "nodemailer";
 
 // Created once and reused. Returns null when SMTP is not configured (registration still works).
+type Transporter = ReturnType<typeof nodemailer.createTransport>;
 let cached: Transporter | null = null;
 function getTransporter(): Transporter | null {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
@@ -36,6 +37,7 @@ export type ConfirmationEmail = {
   joinLink: string | null; // only included for online events, never shown on the public page
   organizerName: string | null;
   contactEmail: string | null;
+  qrPng?: Buffer | null; // ticket QR, embedded in the email as an inline image
 };
 
 // Never throws: a failed email must not undo a successful registration.
@@ -83,6 +85,7 @@ export async function sendConfirmationEmail(
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#0f172a">
   <h2 style="margin-bottom:4px">You are registered!</h2>
   <p>Hi ${esc(m.name)}, your spot for <strong>${esc(m.eventName)}</strong> is confirmed.</p>
+  ${m.qrPng ? `<div style="text-align:center;margin:20px 0"><img src="cid:ticket-qr" width="200" height="200" alt="Your ticket QR code" style="display:inline-block"/><p style="color:#64748b;font-size:13px;margin-top:6px">Show this QR code at the entrance.</p></div>` : ""}
   <table style="border-collapse:collapse;margin:16px 0;font-size:14px">${htmlRows}</table>
   <p><a href="${esc(m.eventUrl)}">View the event page</a></p>
   ${m.contactEmail ? `<p style="color:#64748b;font-size:13px">Questions? Contact ${esc(m.organizerName ?? "the organizer")} at ${esc(m.contactEmail)}.</p>` : ""}
@@ -100,6 +103,9 @@ export async function sendConfirmationEmail(
       ),
       text,
       html,
+      attachments: m.qrPng
+        ? [{ filename: "ticket-qr.png", content: m.qrPng, cid: "ticket-qr" }]
+        : undefined,
     });
     return true;
   } catch (error) {

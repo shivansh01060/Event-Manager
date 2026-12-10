@@ -5,6 +5,8 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import { getLandingPage } from "@/lib/queries/landing";
 import { DEFAULT_THEME } from "@/lib/validations/landing";
 import { ThemeShell } from "@/components/public-event/theme-shell";
+import { appBaseUrl } from "@/lib/app-url";
+import { checkInUrl, qrSvg } from "@/lib/qr";
 
 export const metadata = {
   title: "Registration confirmed",
@@ -54,6 +56,7 @@ export default async function RegisteredPage({
       ? `${formatDateTime(event.start_time)} – ${formatDateTime(event.end_time)}`
       : "";
   const firstName = String(reg.name).split(" ")[0];
+  const qr = await qrSvg(checkInUrl(await appBaseUrl(), event.id, reg.registration_code));
 
   const rows: [string, string][] = [
     ["Event", event.name],
@@ -86,7 +89,7 @@ export default async function RegisteredPage({
           You are registered{firstName ? `, ${firstName}` : ""}!
         </h1>
         <p className="mt-2 text-center" style={{ opacity: 0.8 }}>
-          Save your registration ID. You may need it at the event.
+          Show this QR code at the entrance to check in.
         </p>
 
         <div
@@ -104,6 +107,16 @@ export default async function RegisteredPage({
             style={{ color: "var(--ev-primary)" }}
           >
             {reg.registration_code}
+          </p>
+          {/* Generated on the server by the qrcode library from our own URL, so it is safe to inline */}
+          <div
+            className="mx-auto mt-5 w-56 rounded-lg bg-white p-3 [&>svg]:h-auto [&>svg]:w-full"
+            role="img"
+            aria-label={`QR code for registration ${reg.registration_code}`}
+            dangerouslySetInnerHTML={{ __html: qr }}
+          />
+          <p className="mt-3 text-sm" style={{ opacity: 0.7 }}>
+            Tip: take a screenshot so you have it offline.
           </p>
         </div>
 
@@ -164,3 +177,6 @@ export default async function RegisteredPage({
     </ThemeShell>
   );
 }
+
+
+

@@ -1,0 +1,69 @@
+/* Public event page motion. Imported from globals.css. Everything respects reduced motion. */
+
+.ev-bar { transform-origin: left; }
+.ev-progress { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. Page load: hero headline arrives word by word */
+  .ev-word {
+    display: inline-block;
+    animation: ev-word-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 70ms + 100ms);
+  }
+  .ev-hero-fade { animation: ev-fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both 0.45s; }
+
+  /* 2. On scroll: headings wipe in, the accent bar draws, then the content settles */
+  [data-reveal="pending"] .ev-heading { clip-path: inset(0 100% 0 0); }
+  [data-reveal="pending"] .ev-bar { transform: scaleX(0); }
+  [data-reveal="pending"] .ev-body,
+  [data-reveal="pending"].ev-fade { opacity: 0; transform: translateY(24px); }
+
+  [data-reveal="shown"] .ev-heading { transition: clip-path 0.8s cubic-bezier(0.65, 0, 0.35, 1); }
+  [data-reveal="shown"] .ev-bar { transition: transform 0.6s ease 0.35s; }
+  [data-reveal="shown"] .ev-body { transition: opacity 0.7s ease 0.25s, transform 0.7s ease 0.25s; }
+  [data-reveal="shown"].ev-fade {
+    transition: opacity 0.6s ease var(--reveal-delay), transform 0.6s ease var(--reveal-delay);
+  }
+
+  /* About card: starts as a narrow sliver and opens to full size (fallback for older browsers) */
+  [data-reveal="pending"] .ev-card { clip-path: inset(22% 14% round 28px); }
+  [data-reveal="pending"] .ev-card-content { opacity: 0; }
+  [data-reveal="shown"] .ev-card { transition: clip-path 1s cubic-bezier(0.65, 0, 0.35, 1); }
+  [data-reveal="shown"] .ev-card-content { transition: opacity 0.6s ease 0.5s; }
+
+  /* 3. Tied to scroll position (Chrome, Edge, Safari 26+); other browsers simply skip it */
+  @supports (animation-timeline: view()) {
+    .ev-hero-media { animation: ev-parallax linear both; animation-timeline: view(); animation-range: exit; }
+    .ev-hero-copy { animation: ev-hero-out linear both; animation-timeline: view(); animation-range: exit 0% exit 70%; }
+    /* The About card opens in step with the scroll, and closes again if you scroll back up */
+    .ev-card {
+      animation: ev-card-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+    .ev-card-content {
+      animation: ev-card-content linear both;
+      animation-timeline: view();
+      animation-range: entry 50% cover 45%;
+    }
+    .ev-progress {
+      display: block;
+      position: fixed; inset: 0 0 auto; z-index: 50; height: 3px;
+      background: var(--ev-primary);
+      transform-origin: left;
+      animation: ev-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+@keyframes ev-word-in { from { opacity: 0; transform: translateY(0.6em) rotate(2deg); } }
+@keyframes ev-fade-up { from { opacity: 0; transform: translateY(16px); } }
+@keyframes ev-parallax { to { transform: translateY(20%) scale(1.08); } }
+@keyframes ev-hero-out { to { opacity: 0; transform: translateY(-48px); } }
+@keyframes ev-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ev-card-open {
+  from { clip-path: inset(22% 14% round 28px); transform: scale(0.96); }
+  to { clip-path: inset(0 0 round 24px); transform: none; }
+}
+@keyframes ev-card-content { from { opacity: 0; transform: translateY(20px); } }

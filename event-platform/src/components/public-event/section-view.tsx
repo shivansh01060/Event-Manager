@@ -10,6 +10,7 @@ import {
   type VenueContent,
 } from "@/lib/validations/landing";
 import type { EventDetails } from "@/lib/queries/events";
+import { Reveal } from "@/components/public-event/reveal";
 
 // Only http(s) links are ever rendered, even if old data contains something else
 const safeUrl = (u: string) => (/^https?:\/\/\S+$/i.test(u) ? u : null);
@@ -168,12 +169,26 @@ function Body({ section, event }: { section: SectionRow; event: Pick<EventDetail
   }
 }
 
-export function SectionView({ section, event }: { section: SectionRow; event: Pick<EventDetails, "mode" | "venue"> }) {
+export function SectionView({
+  section,
+  event,
+  heading,
+}: {
+  section: SectionRow;
+  event: Pick<EventDetails, "mode" | "venue">;
+  heading?: string; // event-aware title from lib/event-copy; falls back to the stored title
+}) {
   return (
-    <section id={section.type} className="scroll-mt-8 py-8">
-      <h2 className="text-2xl font-bold">{section.title || SECTION_LABELS[section.type]}</h2>
-      <span className="mb-5 mt-2 block h-1 w-12 rounded" style={{ background: "var(--ev-primary)" }} />
-      <Body section={section} event={event} />
+    <section id={section.type} className="scroll-mt-8 py-10">
+      <Reveal>
+        <h2 className="ev-heading text-3xl font-bold tracking-tight sm:text-4xl">
+          {heading ?? (section.title || SECTION_LABELS[section.type])}
+        </h2>
+        <span className="ev-bar mb-6 mt-3 block h-1 w-14 rounded" style={{ background: "var(--ev-primary)" }} />
+        <div className="ev-body">
+          <Body section={section} event={event} />
+        </div>
+      </Reveal>
     </section>
   );
 }

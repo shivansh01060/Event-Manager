@@ -151,6 +151,7 @@ export type ParticipantStats = {
   remaining: number;
   tickets: TicketStat[];
   byDay: { day: string; count: number }[]; // last 14 days, oldest first
+  checkedIn: number; // scanned in with a QR ticket
 };
 
 export async function getParticipantStats(
@@ -166,14 +167,22 @@ export async function getParticipantStats(
   const days: string[] = [];
   for (let i = 13; i >= 0; i--) days.push(istDay(new Date(Date.now() - i * DAY_MS).toISOString()));
   const since = new Date(Date.now() - 15 * DAY_MS).toISOString();
-  const { data, error } = await supabase
-    .from("registrations")
-    .select("created_at")
-    .eq("event_id", event.id)
-    .gte("created_at", since)
-    .order("created_at", { ascending: false })
-    .limit(1000);
+  const [{ data, error }, checkInRes] = await Promise.all([
+    supabase
+      .from("registrations")
+      .select("created_at")
+      .eq("event_id", event.id)
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(1000),
+    supabase
+      .from("registrations")
+      .select("id", { count: "exact", head: true })
+      .eq("event_id", event.id)
+      .not("checked_in_at", "is", null),
+  ]);
   if (error) throw new Error(error.message);
+  if (checkInRes.error) throw new Error(checkInRes.error.message);
 
   const counts = new Map<string, number>(days.map((d) => [d, 0]));
   for (const r of data ?? []) {
@@ -193,6 +202,7 @@ export async function getParticipantStats(
       remaining: Math.max(t.quantity - t.registered, 0),
     })),
     byDay: days.map((day) => ({ day, count: counts.get(day) ?? 0 })),
+    checkedIn: checkInRes.count ?? 0,
   };
 }
 
@@ -235,3 +245,6 @@ export async function getAllForExport(
   }
   return out;
 }
+
+
+

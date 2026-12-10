@@ -9,6 +9,7 @@ import { sendConfirmationEmail } from "@/lib/email";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { loadPublishedEvent } from "@/lib/queries/public-event";
 import { getRegistrationStatus } from "@/lib/registration-status";
+import { checkInUrl, qrPng } from "@/lib/qr";
 import {
   validateAnswers,
   type RegistrationActionState,
@@ -104,10 +105,13 @@ export async function registerForEvent(
       p_data: data,
     },
   );
+  if (error) console.error("register_for_event failed:", error.message);
   if (error || typeof code !== "string")
     return mapDatabaseError(error?.message ?? "");
 
   const base = await baseUrl();
+  // A QR failure must not block the confirmation: the email just goes out without it
+  const ticketQr = await qrPng(checkInUrl(base, event.id, code)).catch(() => null);
   const when =
     formatDate(event.event_date) +
     (event.start_time && event.end_time
@@ -126,6 +130,7 @@ export async function registerForEvent(
     joinLink: event.mode === "online" ? event.online_link : null,
     organizerName: event.organizer_name,
     contactEmail: event.contact_email,
+    qrPng: ticketQr,
   });
 
   revalidatePath("/dashboard");
@@ -133,3 +138,5 @@ export async function registerForEvent(
     `/event/${event.slug}/registered?code=${encodeURIComponent(code)}${emailSent ? "" : "&mail=0"}`,
   );
 }
+
+

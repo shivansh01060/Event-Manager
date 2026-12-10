@@ -6,6 +6,10 @@ import { Button } from "@/components/ui/button";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { EventList } from "@/components/dashboard/event-list";
 import { RecentRegistrations } from "@/components/dashboard/recent-registrations";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { shortDay } from "@/lib/chart-labels";
+import { RegistrationsChart } from "@/components/charts/registrations-chart";
+import { EventsChart } from "@/components/charts/events-chart";
 
 export const metadata = { title: "Dashboard" };
 
@@ -39,6 +43,31 @@ export default async function DashboardPage() {
         <StatCard label="Total registrations" value={data.totalRegistrations} />
       </div>
 
+      <div className="grid gap-6 lg:grid-cols-5">
+        <Card className="lg:col-span-3">
+          <CardHeader>
+            <CardTitle className="text-base">Registrations, last 30 days</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <RegistrationsChart data={data.byDay.map((d) => ({ label: shortDay(d.day), count: d.count }))} />
+          </CardContent>
+        </Card>
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="text-base">Top events by registrations</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {data.perEvent.length === 0 ? (
+              <p className="flex h-[220px] items-center justify-center text-center text-sm text-muted-foreground">
+                Registrations will show here once people sign up.
+              </p>
+            ) : (
+              <EventsChart data={data.perEvent} />
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-2">
         <EventList
           title="Upcoming events"
@@ -56,3 +85,6 @@ export default async function DashboardPage() {
     </div>
   );
 }
+
+
+
