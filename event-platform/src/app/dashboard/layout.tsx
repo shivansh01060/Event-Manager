@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { LogOut } from "lucide-react";
+import { DashboardNav } from "@/components/dashboard/nav";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/lib/actions/auth";
@@ -39,40 +41,30 @@ export default async function DashboardLayout({ children }: { children: React.Re
     );
   }
 
+  const { data: events } = await supabase.from("events").select("id,name").eq("org_id", user.id);
+  const initials = org.name.split(/\s+/).map((w: string) => w[0]).join("").slice(0, 2).toUpperCase();
+
   return (
     <div className="min-h-screen bg-muted/30">
       <header className="sticky top-0 z-10 border-b bg-background">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-          <div className="flex min-w-0 items-center gap-4">
-            <Link href="/dashboard" className="flex min-w-0 items-center gap-3">
-              {org.logo_url ? (
-                // Plain <img> avoids configuring next/image remote domains for Supabase Storage
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={org.logo_url} alt="" className="h-9 w-9 rounded-md object-cover" />
-              ) : (
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">
-                  {org.name.charAt(0).toUpperCase()}
-                </span>
-              )}
-              <span className="hidden truncate font-semibold sm:inline">{org.name}</span>
-            </Link>
-            <nav className="flex items-center gap-1 text-sm">
-              <Link href="/dashboard" className="rounded-md px-3 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
-                Dashboard
-              </Link>
-              <Link href="/dashboard/events" className="rounded-md px-3 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
-                Events
-              </Link>
-            </nav>
-          </div>
+        <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center gap-x-4 px-4">
+          <Link href="/dashboard" className="flex items-center gap-3 md:border-r md:pr-6">
+            {org.logo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={org.logo_url} alt="" className="size-9 rounded-md object-cover" />
+            ) : (
+              <span className="grid size-9 place-items-center rounded-md bg-primary font-semibold text-primary-foreground">{initials[0]}</span>
+            )}
+            <span className="hidden max-w-48 truncate font-semibold sm:inline">{org.name}</span>
+          </Link>
+          <DashboardNav events={events ?? []} />
           <form action={logout}>
-            <Button type="submit" variant="outline" size="sm">
-              Log out
-            </Button>
+            <Button type="submit" variant="outline"><LogOut />Log out</Button>
           </form>
+          <span className="grid size-9 place-items-center rounded-full bg-muted text-sm font-medium">{initials}</span>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 py-8">{children}</main>
     </div>
   );
 }

@@ -12,13 +12,8 @@ import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { PasswordInput } from "@/components/auth/password-input";
 
 type Errors = Record<string, string[] | undefined>;
 
@@ -55,19 +50,20 @@ export function SignupForm() {
       ? clientErrors
       : (state.fieldErrors ?? {});
   const v = state.values ?? {};
+  const [password, setPassword] = useState("");
+  // One point per rule met
+  const strength = [password.length >= 8, /[A-Za-z]/.test(password), /[0-9]/.test(password), password.length >= 12].filter(Boolean).length;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-2xl">Create your organization</CardTitle>
-        <CardDescription>
-          Sign up to start creating and managing events.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <AuthShell
+      variant="signup"
+      title="Create your account."
+      intro="Set up your organization and start managing events."
+    >
         <form
           action={formAction}
           onSubmit={onSubmit}
+          onReset={() => setPassword("")}
           noValidate
           className="space-y-4"
         >
@@ -151,23 +147,28 @@ export function SignupForm() {
             error={errors.password?.[0]}
             hint="At least 8 characters, with a letter and a number"
           >
-            <Input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="new-password"
+              onChange={(e) => setPassword(e.target.value)}
             />
           </FormField>
+
+          <div className="grid grid-cols-4 gap-1.5" role="meter" aria-label="Password strength" aria-valuemin={0} aria-valuemax={4} aria-valuenow={strength}>
+            {[1, 2, 3, 4].map((i) => (
+              <span key={i} className={`h-1 rounded-full transition-colors ${i <= strength ? "bg-primary" : "bg-muted"}`} />
+            ))}
+          </div>
 
           <FormField
             label="Confirm password"
             htmlFor="confirmPassword"
             error={errors.confirmPassword?.[0]}
           >
-            <Input
+            <PasswordInput
               id="confirmPassword"
               name="confirmPassword"
-              type="password"
               autoComplete="new-password"
             />
           </FormField>
@@ -182,11 +183,10 @@ export function SignupForm() {
               href="/login"
               className="font-medium text-foreground underline underline-offset-4"
             >
-              Log in
+              Sign in
             </Link>
           </p>
         </form>
-      </CardContent>
-    </Card>
+    </AuthShell>
   );
 }

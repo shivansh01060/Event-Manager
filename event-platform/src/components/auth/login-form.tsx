@@ -7,13 +7,8 @@ import { loginSchema, type ActionState } from "@/lib/validations/auth";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { PasswordInput } from "@/components/auth/password-input";
 
 type Errors = Record<string, string[] | undefined>;
 
@@ -41,12 +36,10 @@ export function LoginForm() {
       : (state.fieldErrors ?? {});
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-2xl">Welcome back</CardTitle>
-        <CardDescription>Log in to manage your events.</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <AuthShell
+      title="Welcome back."
+      intro="Sign in to continue managing your events."
+    >
         <form
           action={formAction}
           onSubmit={onSubmit}
@@ -77,29 +70,27 @@ export function LoginForm() {
             htmlFor="password"
             error={errors.password?.[0]}
           >
-            <Input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="current-password"
             />
           </FormField>
 
           <Button type="submit" className="w-full" disabled={pending}>
-            {pending ? "Logging in..." : "Log in"}
+            {pending ? "Signing in..." : "Sign in"}
           </Button>
 
           <p className="text-center text-sm text-muted-foreground">
-            New here?{" "}
+            Don&apos;t have an account?{" "}
             <Link
               href="/signup"
               className="font-medium text-foreground underline underline-offset-4"
             >
-              Create an account
+              Sign up
             </Link>
           </p>
         </form>
-      </CardContent>
-    </Card>
+    </AuthShell>
   );
 }
